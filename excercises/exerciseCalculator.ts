@@ -25,7 +25,7 @@ const ratingCaltulator = (target:number, trainingDays:number):ratingResult => {
             rating: 2,
             ratingDescription: "You reached the target"
         }
-    }else if(trainingDays > target){
+    }else{
         return {
             rating: 3,
             ratingDescription: "You surpass the target good job!"
@@ -33,7 +33,7 @@ const ratingCaltulator = (target:number, trainingDays:number):ratingResult => {
     }
 }
 
-const calculateExercises = (args: string[]):result => {
+export const calculateExercises = (args: string[]):result => {
     args = args.slice(2)
     if(args.length === 0) {
         throw new Error("Not enough arguments!");
