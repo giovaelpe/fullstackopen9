@@ -13,7 +13,6 @@ interface ratingResult {
     ratingDescription: string
 }
 
-const target = 6;
 
 const ratingCaltulator = (target:number, trainingDays:number):ratingResult => {
     if(trainingDays < target){
@@ -45,16 +44,17 @@ const calculateExercises = (args: string[]):result => {
             throw new Error ("Arguments must be numbers")
         }
     });
-    const trainingDays = args.reduce((total, current) => {return Number(current) > 0? total + 1 : total}, 0);
+    const target = Number(args[0]);
+    const trainingDays = args.slice(1).reduce((total, current) => {return Number(current) > 0? total + 1 : total}, 0);
     const {rating, ratingDescription} = ratingCaltulator(target, trainingDays);
     return {
-        periodLength: args.length-2,
+        periodLength: args.length-1,
         trainingDays: trainingDays,
         success: trainingDays >= target,
         rating: rating,
         ratingDescription: ratingDescription,
         target: target,
-        average: args.reduce((total, current) => Number(total) + Number(current), 0 )/args.length
+        average: args.reduce((total, current) => Number(total) + Number(current), 0 )/(args.length-1)
     }
 }
 
