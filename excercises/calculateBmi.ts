@@ -17,15 +17,19 @@ const parceValues = (args:string[]):bmiValues => {
     }
 }
 
-const calculateBmi = (height:number, weigth:number):string => {
+export const calculateBmi = (height:number, weigth:number):string => {
     const result = (weigth*10000)/(height**2);
+    if(isNaN(result)){
+        throw new Error("Invalid values");
+    }
     if(result < 18.5){
         return "Underweigth";
-    } else if(result > 18.5 && result < 24.9) {
+    } else if(result >= 18.5 && result <= 24.9) {
         return "Normal weigth";
-    } else if(result > 25) {
+    } else if(result >= 25) {
         return "Overweigth"
     }
+    return "error"
 }
 
 try {
