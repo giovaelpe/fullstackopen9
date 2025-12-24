@@ -4,8 +4,10 @@ import { Response } from 'express';
 import { Diagnosis } from '../types';
 const router = express.Router();
 
+const diagnoses:Diagnosis[] = diagnosisData as Diagnosis[];
+
 router.get('/', (_req, res:Response<Diagnosis[]>) => {
-    res.json(diagnosisData);
+    res.json(diagnoses);
 })
 
 export default router
