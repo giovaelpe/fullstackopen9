@@ -1,13 +1,25 @@
 import express from 'express';
-import { NonSensitivePatient, Patient } from '../types';
+import { NonSensitivePatient} from '../types';
 import { Response } from 'express';
-import patientsData from '../data/patients';
+import { getPatients, addPatient } from './dataService';
 const router = express.Router();
 
-const patients: Patient[] = patientsData as Patient[];
 
 router.get('/', (_req, res:Response<NonSensitivePatient[]>) => {
-    res.json(patients.map(({id, name, dateOfBirth, gender, occupation}) => ({id, name, dateOfBirth, gender, occupation})));
+    res.json(getPatients());
+});
+
+router.post('/', (req, res) => {
+    try {
+        const newPatient = addPatient(req.body);
+        res.status(201).json(newPatient);
+    } catch(error: unknown) {
+        let errorMessage = "Something went wrong";
+        if(error instanceof Error) {
+            errorMessage+= error.message;
+        }
+        res.status(400).send(errorMessage);
+    }
 });
 
 export default router;

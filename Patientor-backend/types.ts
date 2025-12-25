@@ -13,4 +13,9 @@ export interface Patient {
     occupation: string;
 }
 
+export enum Gender {
+    male = "male",
+    female = "female"
+}
+
 export type NonSensitivePatient = Omit<Patient, 'ssn'>;
