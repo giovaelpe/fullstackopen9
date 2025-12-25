@@ -11,3 +11,4 @@ export interface Diaryentry {
 }
 
 export type NonSentiveDiaryEntry = Omit<Diaryentry, "comment">;
+export type NewDiaryEntry = Omit<Diaryentry, "id">;
