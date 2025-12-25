@@ -2,7 +2,7 @@ import express from 'express';
 import { Response } from 'express';
 import diaryService from './services/diaryService';
 import { NonSentiveDiaryEntry } from '../types';
-import { toNewDiaryEntry } from './util';
+import { newEntryParser } from './util';
 const router = express.Router();
 
 router.get('/', (_req, res:Response<NonSentiveDiaryEntry[]>) => {
@@ -18,18 +18,9 @@ router.get('/:id', (req, res) => {
     }
 })
 
-router.post('/', (req, res) => {
-    try {
-        const newEntry = toNewDiaryEntry(req.body);
-        const addedEntry = diaryService.addDiary(newEntry);
-        res.json(addedEntry);
-    } catch(error:unknown){
-        let errorMessage = "Something went wrong : ";
-        if(error instanceof Error){
-            errorMessage += error.message
-        }
-        res.status(400).send(errorMessage);
-    }
+router.post('/', newEntryParser, (req, res) => {
+    const addedEntry = diaryService.addDiary(req.body);
+    res.json(addedEntry);
 });
 
 export default router;

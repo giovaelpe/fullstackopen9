@@ -3,7 +3,7 @@ import patientsData from '../data/patients';
 import {v4 as uuid} from 'uuid';
 
 export const getPatients = () : NonSensitivePatient[] => {
-    return patientsData.map(({id, name, dateOfBirth, gender, occupation}) => ({id, name, dateOfBirth, gender, occupation}))  
+    return patientsData.map(({id, name, dateOfBirth, gender, occupation}) => ({id, name, dateOfBirth, gender: gender as Gender, occupation}))  
 }
 
 const isGender = (param : string): param is Gender => {

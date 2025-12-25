@@ -1,21 +1,28 @@
+import {z} from 'zod';
+
 export interface Diagnosis {
     code: string;
     name: string;
     latin?: string;
 }
 
-export interface Patient {
-    id: string;
-    name: string;
-    dateOfBirth: string;
-    ssn: string;
-    gender: string;
-    occupation: string;
-}
 
 export enum Gender {
     male = "male",
-    female = "female"
+    female = "female",
+    other = "other"
+}
+
+export const NewPatientSchema = z.object({
+    name: z.string(),
+    dateOfBirth: z.string(),
+    ssn: z.string(),
+    gender: z.nativeEnum(Gender),
+    occupation: z.string()
+})
+export type NewPatientEntry = z.infer<typeof NewPatientSchema>;
+export interface Patient extends NewPatientEntry {
+    id: string;
 }
 
 export type NonSensitivePatient = Omit<Patient, 'ssn'>;

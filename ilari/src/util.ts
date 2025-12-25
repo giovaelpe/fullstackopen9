@@ -1,15 +1,21 @@
-import { NewDiaryEntry, Weather, Visbility } from "../types";
+import { NextFunction, Request, Response } from "express";
+import { Weather, Visbility } from "../types";
+import { z } from 'zod';
 
-export const toNewDiaryEntry = (object: unknown) : NewDiaryEntry => {
-    if(!object || typeof object !== 'object' || !('date' in object) || !('weather' in object ) || !('visibility' in object) || !('comment' in object)){
-        throw new Error('Invalid or missing data');
+export const newEntrySchema = z.object({
+    date: z.string(),
+    weather: z.nativeEnum(Weather),
+    visibility: z.nativeEnum(Visbility),
+    comment: z.string().optional()
+});
+
+export const newEntryParser = (req: Request, _res: Response, next: NextFunction) => {
+    try {
+        newEntrySchema.parse(req.body);
+        next();
+    } catch(error: unknown) {
+        next(error);
     }
-    const newEntry: NewDiaryEntry = {
-        date: String(object.date),
-        weather: String(object.weather) as Weather,
-        visibility: String(object.visibility) as Visbility,
-        comment: String(object.comment)
-    };
-    return newEntry
 }
+
 
