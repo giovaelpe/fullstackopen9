@@ -1,7 +1,9 @@
 import express from 'express';
 import diaryRouter from './src/diaries';
+import cors from 'cors';
 const app = express();
 app.use(express.json());
+app.use(cors());
 
 app.get('/ping', (_req, res)=> {
     console.log('Somebody pinged here!!');

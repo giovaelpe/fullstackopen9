@@ -1,39 +1,53 @@
-const courseName = "Half Stack application development";
-  const courseParts = [
-    {
-      name: "Fundamentals",
-      exerciseCount: 10
-    },
-    {
-      name: "Using props to pass data",
-      exerciseCount: 7
-    },
-    {
-      name: "Deeper type usage",
-      exerciseCount: 14
-    }
-  ];
+import React, { useState, useEffect } from "react";
+import { createNote, getNotes } from "./components/noteService";
+//import { Part } from "./components/Part";
 
-  const totalExercises = courseParts.reduce((sum, part) => sum + part.exerciseCount, 0);
+const courseName = "Half Stack application development";
+interface Note {
+  id: string,
+  content: string
+}
 
 function App() {
-  return (
-    <div>
-      <h1>{courseName}</h1>
-      <p>
-        {courseParts[0].name} {courseParts[0].exerciseCount}
-      </p>
-      <p>
-        {courseParts[1].name} {courseParts[1].exerciseCount}
-      </p>
-      <p>
-        {courseParts[2].name} {courseParts[2].exerciseCount}
-      </p>
-      <p>
-        Number of exercises {totalExercises}
-      </p>
-    </div>
-  )
-}
+
+  const [notes, setNotes] = useState<Note[]>([
+    { id: "1", content: "Hello" },
+    { id: "2", content: "World" }
+  ]);
+  const [newNote, setNewNote] = useState("");
+  const submitNote = (e: React.SyntheticEvent) => {
+    e.preventDefault();
+    const noteToAdd: Note = {
+      id: (notes.length + 1).toString(),
+      content: newNote
+    }
+
+    createNote(noteToAdd).then(_data => {
+      setNotes(notes.concat(noteToAdd));
+    })
+    setNewNote("");
+
+  }
+    useEffect(() => {
+      getNotes().then(data => setNotes(data));
+    }, []);
+
+
+    return (
+      <div>
+        <form onSubmit={submitNote}>
+          <input
+            value={newNote}
+            onChange={(e) => setNewNote(e.target.value)}
+          />
+          <button>add</button>
+        </form>
+        <ul>
+          {notes.map(note => <li key={note.id}>{note.content}</li>)}
+        </ul>
+      </div>
+    )
+  }
+
 
 export default App

@@ -1,0 +1,16 @@
+h1, h2 {
+    text-align: center;
+}
+li {
+    list-style-type: none;
+    border: 1px solid black;
+    margin: 1em;
+    padding: 0.5em;
+}
+li:hover {
+    border-width: 2px;
+}
+
+input, button {
+    margin: 0.5em;
+}
