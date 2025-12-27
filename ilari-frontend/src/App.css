@@ -20,3 +20,9 @@ input, button {
     background-color: lightgray;
     font-weight: bolder;
 }
+
+form {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+}

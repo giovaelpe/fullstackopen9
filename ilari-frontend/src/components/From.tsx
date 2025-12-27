@@ -35,17 +35,24 @@ export const Form = ({setDiaries, diaries}: {setDiaries: React.Dispatch<React.Se
                 <label htmlFor="date">Date: </label>
                 <input id="date" type="date" required value={date} onChange={({target} : {target : HTMLInputElement}) => setDate(target.value)}  />
                 <label htmlFor="weather">Wheather : </label>
-                <select id="weather" value={weather} onChange={({target} : {target : HTMLSelectElement}) => setWeather(target.value as Weather)}  >
-                    {
-                        Object.values(Weather).map(option => <option key={option}>{option}</option>)
-                    }
-                </select>
+                {
+                    Object.values(Weather).map(radio => {
+                        return (
+                            <label key={radio}><input type="radio" value={radio} checked={weather === radio} onChange={({target}:{target:HTMLInputElement}) => setWeather(radio)} />{radio}</label> 
+                        )
+                    })
+                }
                 <label htmlFor="visibility">Visibility: </label>
-                <select id="visibility" value={visibility} onChange={({target} : {target: HTMLSelectElement}) => setVisibility(target.value as Visibility)}  >
-                    {
-                        Object.values(Visibility).map(option => <option key={option}>{option}</option>)
-                    }
-                </select>
+                {
+                    Object.values(Visibility).map(radio => {
+                        return (
+                            <label key={radio}>
+                                <input type="radio" value={radio} checked={visibility === radio} onChange={({target} : {target: HTMLInputElement}) => setVisibility(radio)} />
+                                {radio}
+                            </label>
+                        );
+                    })
+                }
                 <button onClick={addEntry}>Add</button>
             </form>
             {showErrorMessage && (
