@@ -6,6 +6,8 @@ export const Form = ({setDiaries, diaries}: {setDiaries: React.Dispatch<React.Se
     const [date, setDate] = useState('');
     const [weather, setWeather] = useState<Weather>(Weather.Sunny);
     const [visibility, setVisibility] = useState<Visibility>(Visibility.Great);
+    const [showErrorMessage, setShowErrorMessage] = useState<Boolean>(false);
+    const [errorMessage, setErrorMessage] = useState("");
 
     const addEntry = (e: React.SyntheticEvent): void => {
         e.preventDefault();
@@ -15,7 +17,14 @@ export const Form = ({setDiaries, diaries}: {setDiaries: React.Dispatch<React.Se
             visibility
         } 
         addDiaries(newEntry).then((dairyAdded : Diary) => {
+            setShowErrorMessage(false);
+            setErrorMessage("");
             return setDiaries([...diaries, dairyAdded]);
+
+        }).catch(error => {
+            setShowErrorMessage(true);
+            setErrorMessage(error.message);
+            setTimeout(() => setShowErrorMessage(false), 3500)
         });
     }
     
@@ -39,6 +48,12 @@ export const Form = ({setDiaries, diaries}: {setDiaries: React.Dispatch<React.Se
                 </select>
                 <button onClick={addEntry}>Add</button>
             </form>
+            {showErrorMessage && (
+                <div className="error">
+                    <h2>Error!</h2>
+                    <strong>An error ocurred, response from the server : {errorMessage}</strong>
+                </div>
+            )}
         </div>
     );
 }

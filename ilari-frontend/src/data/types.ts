@@ -4,6 +4,7 @@ export enum Weather {
     Cloudy = 'cloudy',
     Stormy = 'stormy',
     Windy = 'windy',
+    Wrong = 'wrong option'
 }
 
 export enum Visibility {

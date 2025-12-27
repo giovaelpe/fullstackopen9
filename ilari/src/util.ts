@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { Weather, Visbility } from "../types";
-import { z } from 'zod';
+import { z, ZodError } from 'zod';
 
 export const newEntrySchema = z.object({
     date: z.string(),
@@ -14,7 +14,11 @@ export const newEntryParser = (req: Request, _res: Response, next: NextFunction)
         newEntrySchema.parse(req.body);
         next();
     } catch(error: unknown) {
-        next(error);
+        let errorMessage = "The following hapened : "
+        if(error instanceof ZodError) {
+            errorMessage+=error.issues[0]?.message
+        }
+        next(errorMessage)
     }
 }
 
