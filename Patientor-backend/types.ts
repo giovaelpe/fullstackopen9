@@ -13,6 +13,10 @@ export enum Gender {
     other = "other"
 }
 
+export interface Entry {
+
+}
+
 export const NewPatientSchema = z.object({
     name: z.string(),
     dateOfBirth: z.string(),
@@ -23,6 +27,7 @@ export const NewPatientSchema = z.object({
 export type NewPatientEntry = z.infer<typeof NewPatientSchema>;
 export interface Patient extends NewPatientEntry {
     id: string;
+    entries?: Entry
 }
 
-export type NonSensitivePatient = Omit<Patient, 'ssn'>;
+export type NonSensitivePatient = Omit<Patient, 'ssn' | 'entries'>;
