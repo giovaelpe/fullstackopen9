@@ -27,7 +27,7 @@ export const NewPatientSchema = z.object({
 export type NewPatientEntry = z.infer<typeof NewPatientSchema>;
 export interface Patient extends NewPatientEntry {
     id: string;
-    entries?: Entry
+    entries?: Entry[]
 }
 
 export type NonSensitivePatient = Omit<Patient, 'ssn' | 'entries'>;

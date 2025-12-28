@@ -11,9 +11,8 @@ export const getOnePatient = (id:string) : Patient => {
     if(!patient){
         throw new Error('No patient found');
     } else {
-        return {id: patient.id, name: patient.name, ssn: patient.ssn, dateOfBirth: patient.dateOfBirth, gender: patient.gender as Gender, occupation: patient.occupation, entries: patient.entries as Entry}
+        return {id: patient.id, name: patient.name, ssn: patient.ssn, dateOfBirth: patient.dateOfBirth, gender: patient.gender as Gender, occupation: patient.occupation, entries: patient.entries as Entry[]}
     }
-    //return patientsData.map(({id, name, ssn, dateOfBirth, gender, occupation}) => ({id, name, ssn, dateOfBirth, gender: gender as Gender, occupation}));
 }
 
 const isGender = (param : string): param is Gender => {
