@@ -1,7 +1,7 @@
 import express from 'express';
 import { NonSensitivePatient, Patient} from '../types';
 import { Response, Request } from 'express';
-import { getPatients, addPatient, getOnePatient } from './dataService';
+import { getPatients, addPatient, getOnePatient, addEntry } from './dataService';
 import { newPatientParser } from './utils';
 const router = express.Router();
 
@@ -19,5 +19,11 @@ router.post('/', newPatientParser , (req, res) => {
     const newPatient = addPatient(req.body);
     res.status(201).json(newPatient);
 });
+
+router.post('/:id/entries', (req: Request, res: Response) => {
+    const {id} = req.params;
+    const newEntry = addEntry(req.body, id);
+    res.json(newEntry);
+})
 
 export default router;

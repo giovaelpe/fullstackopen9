@@ -1,4 +1,4 @@
-import { NonSensitivePatient, Patient, Gender, Entry } from "../types";
+import { NonSensitivePatient, Patient, Gender, Entry, EntryWithoutId } from "../types";
 import patientsData from '../data/patients';
 import {v4 as uuid} from 'uuid';
 
@@ -30,5 +30,14 @@ export const addPatient = (entry: Omit<Patient, 'id' >): NonSensitivePatient => 
     } ;
     patientsData.push(newEntry);
     return newEntry;
+}
+
+export const  addEntry = (newEntry : EntryWithoutId, patientId : string):Entry => {
+    const patient : Patient | undefined = patientsData.find(p => p.id === patientId);
+    if(!patient) throw new Error('Patient not found');
+    const id = uuid();
+    const resultEntry : Entry = {id, ...newEntry};
+    patient.entries?.push(resultEntry);
+    return resultEntry;
 }
 
