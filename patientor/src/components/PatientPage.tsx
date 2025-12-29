@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom"
 import { getOne } from "../services/patients";
 import { Patient } from "../types";
+import { Entry } from "../types";
 import "./PatientsPage.css";
 
 export const PatientPage = () => {
@@ -9,11 +10,23 @@ export const PatientPage = () => {
     const [patient, setPatient] = useState<Patient>();
     const [error, setError] = useState<boolean>(false);
 
-    const renderEntries = (entries: string[]) => {
-        //Work in progress
-        console.log(entries);
+    const renderEntries = (entries: Entry[]) => {
         return (
-            <></>
+            <div className="entry">
+                {
+                    entries.map(e => {
+                        return (
+                            <div key={e.id}>
+                            <h3>Date : {e.date}</h3>
+                            <ul>
+                                <li>Description : {e.description}</li>
+                                <li>Diagnose Code : {e.diagnosisCodes? e.diagnosisCodes : "Not aplicable"}</li>
+                            </ul>
+                            </div>
+                        )
+                    })
+                }
+            </div>
         )
     } 
     useEffect(() => {
@@ -49,7 +62,7 @@ export const PatientPage = () => {
                             )
                         })
                     }
-                    <p className="patient-details">Entries : {patient.entries?.length === 0? "No entries found" : renderEntries(patient.entries as string[])}</p>
+                    <div className="patient-details">Entries : <br /> {patient.entries?.length === 0? "No entries found" : renderEntries(patient.entries as Entry[])}</div>
                 </div>
             ) }
         </div>
