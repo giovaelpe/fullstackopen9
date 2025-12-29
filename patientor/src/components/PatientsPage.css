@@ -1,3 +1,28 @@
 .patient-details {
     text-transform: capitalize;
 }
+
+.alig-icons {
+    display: flex;
+    flex-direction: row;
+    gap: 1em;
+}
+
+.rating-zero {
+    color: green;
+}
+
+.rating-one {
+    color: yellow;
+}
+
+.rating-two {
+    color: red
+}
+
+.entry {
+    border: 1px black solid;
+    border-radius: 10px;
+    margin: 1em;
+    padding-left: 1.5em;
+}

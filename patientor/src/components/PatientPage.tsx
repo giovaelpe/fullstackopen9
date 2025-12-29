@@ -4,6 +4,11 @@ import { getDiagnoses, getOne } from "../services/patients";
 import { Patient } from "../types";
 import { Entry, Diagnosis } from "../types";
 import "./PatientsPage.css";
+import HospitalEntryIcon from '@mui/icons-material/LocalHospital';
+import OccupationalEntryIcon from '@mui/icons-material/HealthAndSafety';
+import HealthCheckEntryIcon from '@mui/icons-material/MonitorHeart';
+import HealthRatingIcon from '@mui/icons-material/Favorite';
+
 
 export const PatientPage = () => {
     const { id } = useParams();
@@ -14,12 +19,22 @@ export const PatientPage = () => {
     const renderEntries = (entries: Entry[]) => {
         
         return (
-            <div className="entry">
+            <div>
                 {
                     entries.map(e => {
                         return (
-                            <div key={e.id}>
-                            <h3>Date : {e.date}</h3>
+                            <div key={e.id} className="entry">
+                            <h3 className="alig-icons">Date : {e.date}
+                                {
+                                    e.type === "HealthCheck" && <HealthCheckEntryIcon />
+                                }
+                                {
+                                    e.type === "OccupationalHealthcare" && <OccupationalEntryIcon />
+                                }
+                                {
+                                    e.type === "Hospital" && <HospitalEntryIcon />
+                                }
+                            </h3>
                             <ul>
                                 <li>Description : {e.description}</li>
                                 <li>Diagnose Code : {e.diagnosisCodes? 
@@ -30,7 +45,11 @@ export const PatientPage = () => {
                                 })}
                                 </ul>
                                 : "Not aplicable"}</li>
+                                {
+                                    e.type === "HealthCheck"  && <li ><strong>HealthRating : </strong> <HealthRatingIcon className={e.healthCheckRating === 0? "rating-zero" : e.healthCheckRating === 1? "rating-one" : "rating-two"} /></li>
+                                }
                             </ul>
+                            <h4>Diagnosed by : {e.specialist}</h4>
                             </div>
                         )
                     })
