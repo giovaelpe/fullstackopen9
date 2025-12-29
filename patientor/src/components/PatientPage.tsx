@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom"
-import { getOne } from "../services/patients";
+import { getDiagnoses, getOne } from "../services/patients";
 import { Patient } from "../types";
-import { Entry } from "../types";
+import { Entry, Diagnosis } from "../types";
 import "./PatientsPage.css";
 
 export const PatientPage = () => {
     const { id } = useParams();
     const [patient, setPatient] = useState<Patient>();
     const [error, setError] = useState<boolean>(false);
+    const [diagnoses, setDiagnoses] = useState<Diagnosis[]>();
 
     const renderEntries = (entries: Entry[]) => {
+        
         return (
             <div className="entry">
                 {
@@ -20,7 +22,14 @@ export const PatientPage = () => {
                             <h3>Date : {e.date}</h3>
                             <ul>
                                 <li>Description : {e.description}</li>
-                                <li>Diagnose Code : {e.diagnosisCodes? e.diagnosisCodes : "Not aplicable"}</li>
+                                <li>Diagnose Code : {e.diagnosisCodes? 
+                                <ul>
+                                {e.diagnosisCodes.map(code => {
+                                    const diagnosisFound = diagnoses?.find(d => d.code === code);
+                                    return <li key={code}><strong>Code : </strong>{diagnosisFound?.code} - <strong>Name : </strong>{diagnosisFound?.name}</li>
+                                })}
+                                </ul>
+                                : "Not aplicable"}</li>
                             </ul>
                             </div>
                         )
@@ -39,6 +48,11 @@ export const PatientPage = () => {
             }
         }
         fetchData();
+        const fetchDiagnoses = async () => {
+            const diagnosesFetched = await getDiagnoses();
+            setDiagnoses(diagnosesFetched);
+        }
+        fetchDiagnoses();
     }, []);
     if(error) {
         return (
