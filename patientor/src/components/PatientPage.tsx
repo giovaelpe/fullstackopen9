@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom"
 import { getOne } from "../services/patients";
 import { Patient } from "../types";
+import "./PatientsPage.css";
 
 export const PatientPage = () => {
     const { id } = useParams();
@@ -44,11 +45,11 @@ export const PatientPage = () => {
                                 return
                             }
                             return (
-                                <p key={i}>{`${p[0]} : ${p[1]}`}</p>
+                                <p className="patient-details" key={i}>{`${p[0]} : ${p[1]}`}</p>
                             )
                         })
                     }
-                    <p>Entries : {patient.entries?.length === 0? "No entries found" : renderEntries(patient.entries as string[])}</p>
+                    <p className="patient-details">Entries : {patient.entries?.length === 0? "No entries found" : renderEntries(patient.entries as string[])}</p>
                 </div>
             ) }
         </div>
