@@ -7,8 +7,12 @@ import "./PatientsPage.css";
 import HospitalEntryIcon from '@mui/icons-material/LocalHospital';
 import OccupationalEntryIcon from '@mui/icons-material/HealthAndSafety';
 import HealthCheckEntryIcon from '@mui/icons-material/MonitorHeart';
-import HealthRatingIcon from '@mui/icons-material/Favorite';
+import ZeroEmoji from '@mui/icons-material/SentimentVeryDissatisfied';
+import OneEmoji from '@mui/icons-material/SentimentDissatisfied';
+import TwoEmoji from '@mui/icons-material/SentimentSatisfiedAlt';
+import ThreeEmoji from '@mui/icons-material/SentimentVerySatisfied';
 import { Button } from "@mui/material";
+
 
 
 export const PatientPage = () => {
@@ -33,7 +37,7 @@ export const PatientPage = () => {
                                         e.type === "OccupationalHealthcare" && <OccupationalEntryIcon />
                                     }
                                     {
-                                        e.type === "HospitalEntry" && <HospitalEntryIcon />
+                                        e.type === "Hospital" && <HospitalEntryIcon />
                                     }
                                 </h3>
                                 <ul>
@@ -47,7 +51,12 @@ export const PatientPage = () => {
                                         </ul>
                                         : "Not aplicable"}</li>
                                     {
-                                        e.type === "HealthCheck" && <li ><strong>HealthRating : </strong> <HealthRatingIcon className={e.healthCheckRating === 0 ? "rating-zero" : e.healthCheckRating === 1 ? "rating-one" : "rating-two"} /></li>
+                                        e.type === "HealthCheck" && <li ><strong>HealthRating : </strong> 
+                                        {(e.healthCheckRating === 0) && <ZeroEmoji style={{color: "green"}} />}
+                                        {(e.healthCheckRating === 1) && <OneEmoji style={{color: "yellow"}}/> }
+                                        {(e.healthCheckRating === 2) && <TwoEmoji style={{color: "orange"}} /> }
+                                        {(e.healthCheckRating === 3) && <ThreeEmoji style={{color: "red"}} /> }
+                                        </li>
                                     }
                                 </ul>
                                 <h4>Diagnosed by : {e.specialist}</h4>

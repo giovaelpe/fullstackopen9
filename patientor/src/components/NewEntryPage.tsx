@@ -1,5 +1,5 @@
 import { SyntheticEvent, useEffect, useState } from "react";
-import { useParams } from "react-router-dom"
+import { useNavigate, useParams } from "react-router-dom"
 import { Patient } from "../types";
 import { getDiagnoses, getOne, postEntry } from "../services/patients";
 import FemaleIcon from '@mui/icons-material/Female';
@@ -11,8 +11,10 @@ import OneEmoji from '@mui/icons-material/SentimentDissatisfied';
 import TwoEmoji from '@mui/icons-material/SentimentSatisfiedAlt';
 import ThreeEmoji from '@mui/icons-material/SentimentVerySatisfied';
 import { Button } from "@mui/material";
-import { Entry, EntryWithoutId } from "../types";
+import { EntryWithoutId } from "../types";
 import { HealthCheckRating } from "../types";
+import Alert from '@mui/material/Alert';
+
 
 export const NewEntryPage = () => {
     const { id } = useParams<string>();
@@ -36,8 +38,11 @@ export const NewEntryPage = () => {
     const [dischargeDate, setDischargeDate] = useState("");
     const [criteria, setCriteria] = useState("");
     const healthCareRatingValues = [HealthCheckRating.Healthy, HealthCheckRating.LowRisk, HealthCheckRating.HighRisk, HealthCheckRating.CriticalRisk];
+    const [postSuccessEntry, setPostSuccessEntry] = useState(false);
+    const navigate = useNavigate();
+    
 
-    const handleSubmit = (e: SyntheticEvent): void => {
+    const handleSubmit = async (e: SyntheticEvent) => {
         e.preventDefault();
         if (!id) {
             setError({
@@ -59,7 +64,7 @@ export const NewEntryPage = () => {
             case "Hospital":
                 resultEntry = {
                     ...baseEntry,
-                    type: "HospitalEntry",
+                    type: "Hospital",
                     discharge: {
                         date: dischargeDate,
                         criteria
@@ -89,7 +94,33 @@ export const NewEntryPage = () => {
         if (diagnosisCode.length) {
             resultEntry.diagnosisCodes = diagnosisCode;
         }
-        postEntry(resultEntry, id);        
+        try {
+            await postEntry(resultEntry, id);
+            setDescription("");
+            setDate("");
+            setSpecialist("");
+            setDiagnosesCode([]);
+            setHealthCheckRating("0");
+            setStartDate("");
+            setEndDate("");
+            setEmployer("");
+            setDischargeDate("");
+            setCriteria("");
+            setPostSuccessEntry(true);
+            setTimeout(() => {
+                navigate(`../${id}`);
+            }, 5000);
+        } catch(error: unknown) {
+            let errorMessage = "Could not post entry due : ";
+            if(error instanceof Error){
+                errorMessage+=error.message
+                console.log(Object.entries(error));
+            }
+            setError({
+                error: true,
+                message: errorMessage
+            })
+        }       
     }
 
     useEffect(() => {
@@ -123,15 +154,18 @@ export const NewEntryPage = () => {
         fetchDiagnosis();
     }, [])
 
-    if (error.error) {
-        return (
-            <div>
-                <h2>{error.message}</h2>
-            </div>
-        )
-    }
     return (
         <div>
+            {
+                postSuccessEntry &&
+                <Alert severity="success">Entry added redirecting to patient's page in 5 seconds 
+                clic here to go now
+                </Alert>
+            }
+            {
+                error.error &&
+                <Alert severity="error">{error.message}</Alert>
+            }
             <h2>{patient?.name}
                 {patient?.gender === "male" && <MaleIcon />}
                 {patient?.gender === "female" && <FemaleIcon />}

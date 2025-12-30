@@ -12,9 +12,9 @@ const getAll = async () => {
 };
 
 export const getOne = async (id: string): Promise<Patient> => {
-  const {data} = await axios.get<Patient>(`${apiBaseUrl}/patients/${id}`)
-  if(!data.id || !data.name || !data.ssn || !data.dateOfBirth || !data.gender || !data.occupation || !data.entries) {
-    throw new Error ('Wrong data sent from the server')
+  const { data } = await axios.get<Patient>(`${apiBaseUrl}/patients/${id}`)
+  if (!data.id || !data.name || !data.ssn || !data.dateOfBirth || !data.gender || !data.occupation || !data.entries) {
+    throw new Error('Wrong data sent from the server')
   }
   return data;
 }
@@ -28,14 +28,24 @@ const create = async (object: PatientFormValues) => {
 };
 
 
-export const getDiagnoses = async () : Promise<Diagnosis[]> => {
-  const {data} = await axios.get<Diagnosis[]>(`${apiBaseUrl}/diagnoses`);
+export const getDiagnoses = async (): Promise<Diagnosis[]> => {
+  const { data } = await axios.get<Diagnosis[]>(`${apiBaseUrl}/diagnoses`);
   return data;
 }
 
-export const postEntry = async (entry : EntryWithoutId, id : string) : Promise<Entry> => {
-  const {data} = await axios.post(`${apiBaseUrl}/patients/${id}/entries`, entry);
-  return data;
+export const postEntry = async (entry: EntryWithoutId, id: string): Promise<Entry> => {
+  try {
+    const { data } = await axios.post(`${apiBaseUrl}/patients/${id}/entries`, entry);
+    return data;
+  } catch (error: unknown){
+    let errorMessage = "";
+    console.log(error);
+    if(axios.isAxiosError(error)){
+      errorMessage += error.response?.data.error;
+    }
+    throw new Error(errorMessage)
+  }
+  
 }
 
 export default {

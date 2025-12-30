@@ -55,7 +55,7 @@ export interface HealthCheckEntry extends BaseEntry {
 }
 
 export interface HospitalEntry extends BaseEntry {
-    type: "HospitalEntry";
+    type: "Hospital";
     discharge: Discharge;
 }
 
