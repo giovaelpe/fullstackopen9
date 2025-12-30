@@ -1,7 +1,7 @@
 import { SyntheticEvent, useEffect, useState } from "react";
 import { useParams } from "react-router-dom"
 import { Patient } from "../types";
-import { getDiagnoses, getOne } from "../services/patients";
+import { getDiagnoses, getOne, postEntry } from "../services/patients";
 import FemaleIcon from '@mui/icons-material/Female';
 import MaleIcon from '@mui/icons-material/Male';
 import TransgenderIcon from '@mui/icons-material/Transgender';
@@ -11,28 +11,85 @@ import OneEmoji from '@mui/icons-material/SentimentDissatisfied';
 import TwoEmoji from '@mui/icons-material/SentimentSatisfiedAlt';
 import ThreeEmoji from '@mui/icons-material/SentimentVerySatisfied';
 import { Button } from "@mui/material";
-
+import { Entry, EntryWithoutId } from "../types";
+import { HealthCheckRating } from "../types";
 
 export const NewEntryPage = () => {
     const { id } = useParams<string>();
     const [patient, setPatient] = useState<Patient>();
-    const [error, setError] = useState<boolean>(false);
+    const [error, setError] = useState({
+        error: false,
+        message: ""
+    });
     const entryTypes = ["HealthCheck", "Hospital", "OccupationalHealthcare"];
     const [selectedType, setSelectedType] = useState("HealthCheck")
     const [description, setDescription] = useState("");
     const [date, setDate] = useState("");
     const [specialist, setSpecialist] = useState("");
-    const [codes, setCodes] = useState<string[]>(["Not aplicable"]);
+    const [codes, setCodes] = useState<string[]>([]);
     const [selectedCode, setSelectedCode] = useState<string>("");
+    const [diagnosisCode, setDiagnosesCode] = useState<string[]>([]);
     const [healthCheckRating, setHealthCheckRating] = useState("0");
     const [startDate, setStartDate] = useState("");
     const [endDate, setEndDate] = useState("");
     const [employer, setEmployer] = useState("");
     const [dischargeDate, setDischargeDate] = useState("");
     const [criteria, setCriteria] = useState("");
+    const healthCareRatingValues = [HealthCheckRating.Healthy, HealthCheckRating.LowRisk, HealthCheckRating.HighRisk, HealthCheckRating.CriticalRisk];
 
-    const handleSubmit = (e: SyntheticEvent):void => {
+    const handleSubmit = (e: SyntheticEvent): void => {
         e.preventDefault();
+        if (!id) {
+            setError({
+                error: true,
+                message: "There is a problem with the patients ID"
+            })
+            return;
+        }
+        const baseEntry = {
+            description,
+            date,
+            specialist,
+        }
+        let resultEntry: EntryWithoutId;
+        switch (selectedType) {
+            case "HealthCheck":
+                resultEntry = { ...baseEntry, type: "HealthCheck", healthCheckRating: healthCareRatingValues[Number(healthCheckRating)] }
+                break;
+            case "Hospital":
+                resultEntry = {
+                    ...baseEntry,
+                    type: "HospitalEntry",
+                    discharge: {
+                        date: dischargeDate,
+                        criteria
+                    }
+                }
+                break;
+            case "OccupationalHealthcare":
+                resultEntry = {
+                    ...baseEntry,
+                    type: "OccupationalHealthcare",
+                    employerName: employer,
+                }
+                if (startDate !== "" && endDate !== "") {
+                    resultEntry.sickLeave = {
+                        startDate,
+                        endDate
+                    }
+                }
+                break;
+            default:
+                setError({
+                    error: true,
+                    message: "Unable to assert the entry type"
+                })
+                return;
+        }
+        if (diagnosisCode.length) {
+            resultEntry.diagnosisCodes = diagnosisCode;
+        }
+        postEntry(resultEntry, id);        
     }
 
     useEffect(() => {
@@ -41,7 +98,10 @@ export const NewEntryPage = () => {
                 const data = await getOne(id as string);
                 setPatient(data);
             } catch (error) {
-                setError(true);
+                setError({
+                    error: true,
+                    message: "Unable to fetch patient's data"
+                });
             }
         }
         fetchData();
@@ -49,9 +109,13 @@ export const NewEntryPage = () => {
             try {
                 const diagnosis = await getDiagnoses();
                 setCodes(codes.concat(diagnosis.map(d => d.code)));
+                setSelectedCode(diagnosis.map(d => d.code)[0]);
             } catch (error: unknown) {
                 if (error instanceof Error) {
-                    //show error screen later
+                    setError({
+                        error: true,
+                        message: "Uable to fetch Diagnose data"
+                    })
                     console.log(error.message);
                 }
             }
@@ -59,11 +123,11 @@ export const NewEntryPage = () => {
         fetchDiagnosis();
     }, [])
 
-    if (error) {
+    if (error.error) {
         return (
-            <>
-                <h2>Wrong patient id select patient again</h2>
-            </>
+            <div>
+                <h2>{error.message}</h2>
+            </div>
         )
     }
     return (
@@ -104,23 +168,44 @@ export const NewEntryPage = () => {
                     <strong>Specialist : </strong>
                     <input type="text" value={specialist} onChange={({ target }: { target: HTMLInputElement }) => setSpecialist(target.value)} required />
                 </label>
-                <div>
+                <div className="codes-widget">
                     <strong>Diagnose code : </strong>
+                    <div className="code-item-container">
+                        {
+                            !diagnosisCode.length? <span>No entries added</span> :diagnosisCode.map((code, index) => {
+                                return (
+                                    <div key={`${index}+${code}`} className="code-item">
+                                        {code}
+                                        <button onClick={(e: SyntheticEvent) => {
+                                            e.preventDefault();
+                                            const updatedCodeList = [...diagnosisCode];
+                                            updatedCodeList.splice(index, 1);
+                                            setDiagnosesCode(updatedCodeList);
+                                        }}>x</button>
+                                    </div>
+                                );
+                            })
+                        }
+                    </div>
                     <select value={selectedCode} onChange={({ target }) => setSelectedCode(target.value)}>
                         {
                             codes.map((code, i) => <option key={i}>{code}</option>)
                         }
                     </select>
+                    <button onClick={(e: SyntheticEvent) => { 
+                        e.preventDefault();
+                        setDiagnosesCode(diagnosisCode.concat(selectedCode))
+                        }}>Add code</button>
                 </div>
                 {
                     (selectedType === "HealthCheck") &&
                     <div>
                         <strong>Health Check Rating : </strong>
                         <input type="range" min={0} max={3} value={healthCheckRating} onChange={({ target }) => setHealthCheckRating(target.value)} required />
-                        {(healthCheckRating === "0") && <ZeroEmoji style={{color: "red"}} />}
-                        {(healthCheckRating === "1") && <OneEmoji style={{color: "orange"}} />}
-                        {(healthCheckRating === "2") && <TwoEmoji style={{color: "yellow"}} />}
-                        {(healthCheckRating === "3") && <ThreeEmoji style={{color: "green"}} />}
+                        {(healthCheckRating === "0") && <ZeroEmoji style={{ color: "red" }} />}
+                        {(healthCheckRating === "1") && <OneEmoji style={{ color: "orange" }} />}
+                        {(healthCheckRating === "2") && <TwoEmoji style={{ color: "yellow" }} />}
+                        {(healthCheckRating === "3") && <ThreeEmoji style={{ color: "green" }} />}
                     </div>
                 }
 
@@ -130,11 +215,11 @@ export const NewEntryPage = () => {
                         <h4>Discharge </h4>
                         <label>
                             <strong>date : </strong>
-                            <input type="date" value={dischargeDate} onChange={({target}) => setDischargeDate(target.value)} />
+                            <input type="date" value={dischargeDate} onChange={({ target }) => setDischargeDate(target.value)} />
                         </label>
                         <label>
                             <strong>criteria : </strong>
-                            <input type="text" value={criteria} onChange={({target}) => setCriteria(target.value)} />
+                            <input type="text" value={criteria} onChange={({ target }) => setCriteria(target.value)} />
                         </label>
                     </div>
                 }
@@ -142,7 +227,7 @@ export const NewEntryPage = () => {
                     (selectedType === "OccupationalHealthcare") &&
                     <label>
                         <strong>Enployer name: </strong>
-                        <input type="text" value={employer} onChange={({target}) => setEmployer(target.value)} />
+                        <input type="text" value={employer} onChange={({ target }) => setEmployer(target.value)} />
                     </label>
                 }
                 {
@@ -151,11 +236,11 @@ export const NewEntryPage = () => {
                         <h4>Sickleave : </h4>
                         <label>
                             <strong>Start date: </strong>
-                            <input type="date"value={startDate} onChange={({target}) => setStartDate(target.value)} />
+                            <input type="date" value={startDate} onChange={({ target }) => setStartDate(target.value)} />
                         </label>
                         <label>
                             <strong>End date: </strong>
-                            <input type="date" value={endDate} onChange={({target}) => setEndDate(target.value)} />
+                            <input type="date" value={endDate} onChange={({ target }) => setEndDate(target.value)} />
                         </label>
                     </div>
                 }
