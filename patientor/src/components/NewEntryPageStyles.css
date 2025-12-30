@@ -1,0 +1,11 @@
+.new-entry-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+}
+
+.line-form {
+    display: flex;
+    flex-direction: row;
+    gap: 1em;
+}
